@@ -108,8 +108,12 @@ weekly_plot <- weekly |>
     month_date = make_date(2000, month(week), day(week))
   )
 
-ggplot(weekly_plot, aes(month_date, inquiry_count)) +
-  geom_line(color = "#385E66", linewidth = 0.4) +
+ggplot(weekly_plot, aes(month_date, inquiry_count, color = factor(year))) +
+  geom_line(linewidth = 0.5) +
+  scale_color_manual(
+    values = c("2015" = "#385E66", "2016" = "#866348", "2017" = "#756580"),
+    guide = "none"
+  ) +
   facet_wrap(~ year, ncol = 1) +
   scale_x_date(
     breaks = make_date(2000, 1:12, 1),

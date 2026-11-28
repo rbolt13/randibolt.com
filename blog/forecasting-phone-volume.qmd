@@ -70,7 +70,7 @@ style_table(head(data))
 
 ## Historical Business-Hour Volume
 
-I'll group inquiries into Monday–Friday weekly totals for 8 a.m.–5 p.m. during 2015–2017. This smooths the daily variation so changes over time are easier to see. Weeks with missing business hours or fewer than five weekdays in the extract are left as gaps; weekday holidays remain included.
+I'll group inquiries into Monday–Friday weekly totals for 8 a.m.–5 p.m. during 2015–2017. I'll stack one panel per year, with months 1–12 aligned so recurring patterns are easier to compare. Weeks with missing business hours or fewer than five weekdays in the extract are left as gaps; weekday holidays remain included.
 
 ```{r historical-volume}
 #| eval: true
@@ -78,8 +78,8 @@ I'll group inquiries into Monday–Friday weekly totals for 8 a.m.–5 p.m. duri
 #| warning: false
 #| message: false
 #| fig-width: 9
-#| fig-height: 4
-#| fig-alt: "Line chart of weekly recorded NYC 311 inquiries, Monday–Friday from 8 a.m. to 5 p.m., during 2015–2017. Incomplete weeks are left as gaps."
+#| fig-height: 8
+#| fig-alt: "Three vertically stacked line charts of weekly recorded NYC 311 inquiries for 2015, 2016, and 2017. Each panel shares months 1–12 on the x-axis and the same inquiry-count scale. Incomplete weeks are left as gaps."
 
 daily <- expand_grid(
   date = seq(as.Date("2015-01-01"), as.Date("2017-12-31"), by = "day"),
@@ -101,20 +101,33 @@ weekly <- daily |>
     .groups = "drop"
   )
 
-ggplot(weekly, aes(week, inquiry_count)) +
+weekly_plot <- weekly |>
+  filter(year(week) %in% 2015:2017) |>
+  mutate(
+    year = year(week),
+    month_date = make_date(2000, month(week), day(week))
+  )
+
+ggplot(weekly_plot, aes(month_date, inquiry_count)) +
   geom_line(color = "#385E66", linewidth = 0.4) +
-  scale_x_date(date_breaks = "6 months", date_labels = "%b %Y") +
+  facet_wrap(~ year, ncol = 1) +
+  scale_x_date(
+    breaks = make_date(2000, 1:12, 1),
+    labels = as.character(1:12),
+    limits = as.Date(c("2000-01-01", "2000-12-31"))
+  ) +
   scale_y_continuous(labels = scales::label_comma(), limits = c(0, NA)) +
   labs(
     title = "Weekly NYC 311 Inquiries",
     subtitle = "Monday–Friday, 8 a.m.–5 p.m. | 2015–2017",
-    x = "Week starting Monday", y = "Recorded inquiries per week",
+    x = "Month", y = "Recorded inquiries per week",
     caption = "Source: NYC Open Data. Incomplete weeks are not totaled."
   ) +
   theme_minimal(base_family = "serif", base_size = 12) +
   theme(
     text = element_text(color = "#283438"),
     plot.title = element_text(color = "#24434A", face = "bold"),
+    strip.text = element_text(color = "#24434A", face = "bold", hjust = 0),
     panel.grid.minor = element_blank(),
     panel.grid.major.x = element_blank(),
     panel.grid.major.y = element_line(color = "#DDDCD6"),

@@ -70,7 +70,7 @@ style_table(head(data))
 
 ## Historical Business-Hour Volume
 
-I'll start by totaling inquiries for each weekday from 8 a.m. up to 5 p.m. and plotting the 2015–2017 training period. This gives us a first look at changes in volume, recurring patterns, and unusually high or low days before building either model. Days with missing business hours are left as gaps rather than treated as complete totals.
+I'll group inquiries into Monday–Friday weekly totals for 8 a.m.–5 p.m. during 2015–2017. This smooths the daily variation so changes over time are easier to see. Weeks with missing business hours or fewer than five weekdays in the extract are left as gaps; weekday holidays remain included.
 
 ```{r historical-volume}
 #| eval: true
@@ -79,7 +79,7 @@ I'll start by totaling inquiries for each weekday from 8 a.m. up to 5 p.m. and p
 #| message: false
 #| fig-width: 9
 #| fig-height: 4
-#| fig-alt: "Line chart of daily recorded NYC 311 inquiries during weekday business hours, from 2015 through 2017. Days with missing hourly records are left as gaps."
+#| fig-alt: "Line chart of weekly recorded NYC 311 inquiries, Monday–Friday from 8 a.m. to 5 p.m., during 2015–2017. Incomplete weeks are left as gaps."
 
 daily <- expand_grid(
   date = seq(as.Date("2015-01-01"), as.Date("2017-12-31"), by = "day"),
@@ -93,15 +93,23 @@ daily <- expand_grid(
     .groups = "drop"
   )
 
-ggplot(daily, aes(date, inquiry_count)) +
+weekly <- daily |>
+  mutate(week = floor_date(date, "week", week_start = 1)) |>
+  group_by(week) |>
+  summarise(
+    inquiry_count = if (n() != 5L || anyNA(inquiry_count)) NA_real_ else sum(inquiry_count),
+    .groups = "drop"
+  )
+
+ggplot(weekly, aes(week, inquiry_count)) +
   geom_line(color = "#385E66", linewidth = 0.4) +
   scale_x_date(date_breaks = "6 months", date_labels = "%b %Y") +
   scale_y_continuous(labels = scales::label_comma(), limits = c(0, NA)) +
   labs(
-    title = "Daily NYC 311 Inquiries",
+    title = "Weekly NYC 311 Inquiries",
     subtitle = "Monday–Friday, 8 a.m.–5 p.m. | 2015–2017",
-    x = NULL, y = "Recorded inquiries",
-    caption = "Source: NYC Open Data. Days with missing business hours are not totaled."
+    x = "Week starting Monday", y = "Recorded inquiries per week",
+    caption = "Source: NYC Open Data. Incomplete weeks are not totaled."
   ) +
   theme_minimal(base_family = "serif", base_size = 12) +
   theme(

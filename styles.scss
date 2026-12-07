@@ -42,15 +42,18 @@ body {
 
   #quarto-content main#quarto-document-content,
   #quarto-content nav#TOC,
-  .quarto-title-banner {
-    background-color: rgba($col1, .88);
+  .quarto-title-banner,
+  .quarto-listing-category {
+    background-color: rgba($col1, .42);
+    border-radius: .85rem;
   }
 
   #quarto-content main#quarto-document-content {
     padding: clamp(.75rem, 2vw, 1.5rem);
   }
 
-  #quarto-content nav#TOC {
+  #quarto-content nav#TOC,
+  .quarto-listing-category {
     padding: .75rem;
   }
 }

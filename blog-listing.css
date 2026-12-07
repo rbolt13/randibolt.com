@@ -59,8 +59,3 @@
   }
   #listing-listing .quarto-post .thumbnail { max-width: 280px; }
 }
-
-.quarto-listing-category {
-  background-color: #f5f9f8;
-  padding: .75rem;
-}

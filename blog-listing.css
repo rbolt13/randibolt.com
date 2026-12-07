@@ -59,3 +59,23 @@
   }
   #listing-listing .quarto-post .thumbnail { max-width: 280px; }
 }
+
+/* Poolside is decorative. Keep the listing and category controls legible. */
+body {
+  background-image:
+    linear-gradient(rgb(245 249 248 / 74%), rgb(245 249 248 / 74%)),
+    url("img/poolside.webp");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+.quarto-listing-category {
+  background-color: #f5f9f8;
+  padding: .75rem;
+}
+
+@media (max-width: 600px) {
+  body { background-attachment: scroll; }
+}

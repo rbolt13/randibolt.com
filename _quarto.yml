@@ -1,5 +1,7 @@
 project:
   type: website
+  resources:
+    - img/poolside.webp
 
 website:
   title: "Randi Bolt"

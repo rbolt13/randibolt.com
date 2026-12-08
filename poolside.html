@@ -1,0 +1,53 @@
+<div class="poolside-motion" aria-hidden="true" hidden>
+  <video muted loop playsinline preload="none"></video>
+</div>
+<button class="poolside-toggle" type="button" hidden>Pause water shimmer</button>
+<script>
+(() => {
+  const layer = document.querySelector(".poolside-motion");
+  const video = layer.querySelector("video");
+  const toggle = document.querySelector(".poolside-toggle");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let pausedByVisitor = false;
+
+  function syncMotion() {
+    if (reducedMotion.matches) {
+      video.pause();
+      layer.hidden = true;
+      toggle.hidden = true;
+      return;
+    }
+
+    if (pausedByVisitor) {
+      layer.hidden = false;
+      toggle.hidden = false;
+      return;
+    }
+
+    if (!video.src) video.src = "/img/poolside-motion.mp4";
+    video.play().catch(() => {
+      layer.hidden = true;
+      toggle.hidden = true;
+    });
+  }
+
+  video.addEventListener("playing", () => {
+    layer.hidden = reducedMotion.matches;
+    toggle.hidden = reducedMotion.matches;
+    toggle.textContent = "Pause water shimmer";
+  });
+
+  toggle.addEventListener("click", () => {
+    pausedByVisitor = !video.paused;
+    if (pausedByVisitor) {
+      video.pause();
+      toggle.textContent = "Resume water shimmer";
+    } else {
+      syncMotion();
+    }
+  });
+
+  reducedMotion.addEventListener("change", syncMotion);
+  syncMotion();
+})();
+</script>

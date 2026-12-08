@@ -40,6 +40,40 @@ body {
     isolation: isolate;
   }
 
+  .poolside-motion {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .poolside-motion video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .poolside-motion::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: rgb(245 249 248 / 74%);
+  }
+
+  .poolside-toggle {
+    position: fixed;
+    inset-inline-end: .75rem;
+    inset-block-end: .75rem;
+    z-index: 10;
+    padding: .3rem .65rem;
+    border: 1px solid rgba($col3, .3);
+    border-radius: .85rem;
+    background-color: $col1;
+    color: $text-color;
+    font: inherit;
+    font-size: .8rem;
+  }
+
   #quarto-content main#quarto-document-content,
   #quarto-content nav#TOC,
   .quarto-title-banner,
@@ -55,6 +89,13 @@ body {
   #quarto-content nav#TOC,
   .quarto-listing-category {
     padding: .75rem;
+  }
+}
+
+@media print, (prefers-reduced-motion: reduce) {
+  .poolside-motion,
+  .poolside-toggle {
+    display: none;
   }
 }
 

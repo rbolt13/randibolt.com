@@ -2,6 +2,7 @@ project:
   type: website
   resources:
     - img/poolside.webp
+    - img/poolside-motion.mp4
 
 website:
   title: "Randi Bolt"
@@ -25,6 +26,7 @@ website:
 format:
   html:
     theme: styles.scss
+    include-after-body: poolside.html
     template-partials:
       - metadata.html
 

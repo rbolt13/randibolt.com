@@ -23,6 +23,41 @@ body {
   font-size: 1.1em !important;
 }
 
+// Keep the decorative background framed to the viewport on long pages.
+@media screen {
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(rgb(245 249 248 / 74%), rgb(245 249 248 / 74%)),
+      url("/img/poolside.webp") center / cover no-repeat;
+  }
+
+  body {
+    isolation: isolate;
+  }
+
+  #quarto-content main#quarto-document-content,
+  #quarto-content nav#TOC,
+  .quarto-title-banner,
+  .quarto-listing-category {
+    background-color: rgba($col1, .42);
+    border-radius: .85rem;
+  }
+
+  #quarto-content main#quarto-document-content {
+    padding: clamp(.75rem, 2vw, 1.5rem);
+  }
+
+  #quarto-content nav#TOC,
+  .quarto-listing-category {
+    padding: .75rem;
+  }
+}
+
 // Headers & Text 
 h1, h2, h3, h4, h5, h6, p, a, span, div {
   color: $text-color !important;
